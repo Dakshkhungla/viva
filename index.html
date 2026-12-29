@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Viva — defend your own code</title>
+<meta name="description" content="Paste a GitHub repo. Viva reads the code and asks the questions an interviewer would ask from it. Answer out loud, and see exactly what you could not defend.">
+<meta name="theme-color" content="#08090B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2308090B'/%3E%3Cpath d='M9 10l7 13 7-13' stroke='%23FFB84D' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="./" aria-label="Viva home">
+    <span class="brand-mark" aria-hidden="true">V</span>
+    <span class="brand-name">Viva</span>
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-note" id="topbar-note">your answers never leave this browser</span>
+    <button class="ghost-btn" id="restart-btn" hidden>Start over</button>
+  </div>
+</header>
+
+<main>
+  <!-- ───────────── landing ───────────── -->
+  <section class="view" id="view-landing">
+    <div class="hero">
+      <p class="eyebrow">The oral exam for your own code</p>
+      <h1>You built it.<br><em>Can you defend it?</em></h1>
+      <p class="hero-sub">
+        Paste a public GitHub repo. Viva reads the source and asks the questions an interviewer
+        would ask from your code — then scores your spoken answers and shows you the parts of your
+        own system you could not defend.
+      </p>
+
+      <form class="repo-form" id="repo-form" autocomplete="off">
+        <div class="repo-field">
+          <svg class="gh-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <input id="repo-input" name="repo" type="text" spellcheck="false" autocapitalize="off"
+                 placeholder="github.com/owner/repo" aria-label="Public GitHub repository URL">
+        </div>
+        <button class="primary-btn" id="start-btn" type="submit">Start the viva</button>
+      </form>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+
+      <div class="demo-row">
+        <span class="demo-label">No repo in mind?</span>
+        <button class="chip" data-repo="Dakshkhungla/safesettle">safesettle <span class="chip-note">Java · Spring Boot · money transfers</span></button>
+        <button class="chip" data-repo="spring-projects/spring-petclinic">spring-petclinic <span class="chip-note">Java · Spring</span></button>
+      </div>
+    </div>
+
+    <div class="how">
+      <div class="how-step">
+        <span class="how-num">01</span>
+        <h3>It reads the code</h3>
+        <p>Transactions, retries, locks, catch blocks, queries, tests. Viva finds the places where your code makes a promise and asks you to justify it.</p>
+      </div>
+      <div class="how-step">
+        <span class="how-num">02</span>
+        <h3>You answer out loud</h3>
+        <p>Eight questions, one at a time, each anchored to a real line of your code. Speak it. If your browser has no microphone, type it.</p>
+      </div>
+      <div class="how-step">
+        <span class="how-num">03</span>
+        <h3>It shows the gap</h3>
+        <p>Not a score out of ten. The exact sentence where your answer went thin, and the point you never made.</p>
+      </div>
+    </div>
+
+    <div class="sample">
+      <div class="sample-card">
+        <div class="sample-head">
+          <span class="tag">transactions</span>
+          <span class="sample-file">src/main/java/dev/daksh/safesettle/TransferService.java:84</span>
+        </div>
+        <pre class="code"><code>@Transactional
+public TransferResult transfer(TransferRequest req) {
+    ledger.debit(req.from(), req.amount());
+    ledger.credit(req.to(), req.amount());   <span class="code-mark">// throws</span>
+    return TransferResult.ok();
+}</code></pre>
+        <p class="sample-q">The credit throws after the debit has been written. Walk me through what the database does, and what the caller gets back.</p>
+        <div class="sample-score">
+          <div class="sample-verdict bad">Not defended</div>
+          <p class="sample-quote">“It’s wrapped in a transaction so it should be fine.”</p>
+          <p class="sample-missing">You never said <b>rollback</b>, and you never said what the caller sees.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── loading ───────────── -->
+  <section class="view" id="view-loading" hidden>
+    <div class="loading-wrap">
+      <p class="eyebrow" id="loading-repo">reading repository</p>
+      <h2 class="loading-title">Reading your code<span class="dots"><i></i><i></i><i></i></span></h2>
+      <ol class="steps" id="load-steps">
+        <li data-step="meta"><span class="step-dot"></span><span class="step-text">Fetching repository</span></li>
+        <li data-step="tree"><span class="step-dot"></span><span class="step-text">Listing files</span></li>
+        <li data-step="files"><span class="step-dot"></span><span class="step-text">Reading source</span></li>
+        <li data-step="analyze"><span class="step-dot"></span><span class="step-text">Finding what to ask you about</span></li>
+      </ol>
+      <div class="signals" id="signals"></div>
+      <p class="loading-error" id="loading-error" role="alert" hidden></p>
+      <button class="ghost-btn" id="loading-back" hidden>Try another repo</button>
+    </div>
+  </section>
+
+  <!-- ───────────── viva room ───────────── -->
+  <section class="view" id="view-viva" hidden>
+    <div class="viva-top">
+      <div class="viva-meta">
+        <span class="repo-pill" id="viva-repo">repo</span>
+        <span class="viva-progress" id="viva-progress">Question 1 of 8</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <div class="viva-grid">
+      <div class="q-col">
+        <div class="q-head">
+          <span class="tag" id="q-category">transactions</span>
+          <span class="q-anchor" id="q-anchor">file.java:12</span>
+        </div>
+        <pre class="code code-lg" id="q-code"><code></code></pre>
+        <h2 class="q-text" id="q-text">Question</h2>
+        <p class="q-hint" id="q-hint">Answer the way you would in the room. Thirty seconds is plenty.</p>
+      </div>
+
+      <div class="a-col">
+        <div class="answer-card">
+          <div class="answer-head">
+            <span class="answer-label">Your answer</span>
+            <span class="mic-state" id="mic-state">not recording</span>
+          </div>
+
+          <div class="mic-wrap">
+            <button class="mic-btn" id="mic-btn" aria-label="Start recording your answer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15Zm6-3.5a6 6 0 0 1-5 5.91V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.59a6 6 0 0 1-5-5.91 1 1 0 1 1 2 0 4 4 0 0 0 8 0 1 1 0 1 1 2 0Z"/></svg>
+            </button>
+            <div class="mic-side">
+              <p class="mic-title" id="mic-title">Speak your answer</p>
+              <p class="mic-sub" id="mic-sub">Tap the mic, then talk. You can edit the transcript before scoring.</p>
+            </div>
+            <div class="timer" id="timer">0:00</div>
+          </div>
+
+          <div class="wave" id="wave" aria-hidden="true"></div>
+
+          <label class="sr-only" for="transcript">Answer transcript</label>
+          <textarea id="transcript" class="transcript" rows="7"
+            placeholder="Your words land here as you speak. Or just type the answer."></textarea>
+
+          <div class="answer-actions">
+            <button class="primary-btn" id="score-btn">Score this answer</button>
+            <button class="ghost-btn" id="skip-btn">I can’t answer this</button>
+          </div>
+          <p class="answer-note" id="speech-note" hidden></p>
+        </div>
+
+        <div class="result-card" id="result-card" hidden>
+          <div class="result-head">
+            <span class="verdict" id="result-verdict">Partly defended</span>
+            <span class="result-score" id="result-score">2 / 5 points</span>
+          </div>
+          <div class="quote" id="result-quote-wrap">
+            <span class="quote-label">Where it went thin</span>
+            <p class="quote-text" id="result-quote"></p>
+          </div>
+          <div class="points">
+            <div class="points-col">
+              <span class="points-label good">You covered</span>
+              <ul id="result-hit"></ul>
+            </div>
+            <div class="points-col">
+              <span class="points-label bad">You never said</span>
+              <ul id="result-miss"></ul>
+            </div>
+          </div>
+          <p class="strong-line" id="result-strong"></p>
+          <button class="primary-btn" id="next-btn">Next question</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── report ───────────── -->
+  <section class="view" id="view-report" hidden>
+    <div class="report-head">
+      <p class="eyebrow" id="report-repo">report</p>
+      <h1 id="report-title">You defended 3 of 8.</h1>
+      <p class="report-sub" id="report-sub"></p>
+    </div>
+
+    <div class="report-grid">
+      <div class="report-main">
+        <h3 class="section-h">What you could not defend</h3>
+        <div id="report-gaps"></div>
+        <h3 class="section-h">What held up</h3>
+        <div id="report-held"></div>
+      </div>
+      <aside class="report-side">
+        <div class="side-card">
+          <h4>By theme</h4>
+          <div id="report-themes"></div>
+        </div>
+        <div class="side-card">
+          <h4>Fix this first</h4>
+          <p id="report-fix"></p>
+        </div>
+        <div class="side-card side-actions">
+          <button class="primary-btn" id="copy-report">Copy this report</button>
+          <button class="ghost-btn" id="retake-btn">Retake the viva</button>
+          <button class="ghost-btn" id="new-repo-btn">Try another repo</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Viva reads public repos through the GitHub API. Answers are scored in your browser and are never uploaded.</span>
+</footer>
+
+<script src="js/analyze.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/score.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
