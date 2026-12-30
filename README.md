@@ -7,7 +7,7 @@ promise — a transaction boundary, a retry, a lock, a swallowed exception, a qu
 missing test — and asks you the question an interviewer would ask from that exact line. You answer
 out loud. It scores the answer and shows you the parts of your own system you could not defend.
 
-Live: https://viva-6p9h.onrender.com
+Live: https://dakshkhungla.github.io/viva/
 
 ## How it works
 
